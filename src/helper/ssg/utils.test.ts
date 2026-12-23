@@ -25,6 +25,8 @@ describe('joinPath', () => {
     expect(joinPaths('static/a/b/../../../pwned')).toBe('pwned') // consecutive parents
     expect(joinPaths('///tmp/out', 'index.html')).toBe('/tmp/out/index.html')
     expect(joinPaths('//tmp', 'index.html')).toBe('/tmp/index.html')
+    expect(joinPaths('/')).toBe('/') // lone root
+    expect(joinPaths('/', 'index.html')).toBe('/index.html') // root and single
   })
   it('Should windows path is valid.', () => {
     expect(joinPaths('a\\b\\c', 'd\\e')).toBe('a/b/c/d/e')
@@ -51,12 +53,14 @@ describe('ensureWithinOutDir', () => {
     ).not.toThrow()
     expect(() => ensureWithinOutDir('///tmp/out', '/tmp/out/index.html')).not.toThrow()
     expect(() => ensureWithinOutDir('//tmp', '/tmp/index.html')).not.toThrow()
+    expect(() => ensureWithinOutDir('/', '/index.html')).not.toThrow()
   })
 
   it('Should throw for paths outside outDir via traversal', () => {
     expect(() => ensureWithinOutDir('./static', 'pwned.txt')).toThrow('Path traversal detected')
     expect(() => ensureWithinOutDir('./static', '../pwned.txt')).toThrow('Path traversal detected')
     expect(() => ensureWithinOutDir('./out', 'pwned.txt')).toThrow('Path traversal detected')
+    expect(() => ensureWithinOutDir('/', 'index.html')).toThrow('Path traversal detected')
     expect(() => ensureWithinOutDir('./static', 'static/../../pwned.txt')).toThrow(
       'Path traversal detected'
     )
