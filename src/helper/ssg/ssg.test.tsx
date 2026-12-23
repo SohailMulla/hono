@@ -140,6 +140,25 @@ describe('toSSG function', () => {
     })
   })
 
+  it('Should write into the filesystem root when dir is "/"', async () => {
+    const rootApp = new Hono()
+    rootApp.get('/', (c) => c.html('Hello'))
+
+    const writtenFiles: string[] = []
+    const fsMock: FileSystemModule = {
+      writeFile: (path) => {
+        writtenFiles.push(path)
+        return Promise.resolve()
+      },
+      mkdir: vi.fn(() => Promise.resolve()),
+    }
+
+    const result = await toSSG(rootApp, fsMock, { dir: '/' })
+
+    expect(result.success).toBe(true)
+    expect(writtenFiles).toEqual(['/index.html'])
+  })
+
   it('Should handle file system errors correctly in saveContentToFiles', async () => {
     const fsMock: FileSystemModule = {
       writeFile: vi.fn(() => Promise.reject(new Error('Write error'))),
