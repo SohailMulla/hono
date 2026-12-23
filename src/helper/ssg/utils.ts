@@ -14,7 +14,11 @@ export const dirname = (path: string): string => {
 }
 
 const normalizePath = (path: string): string => {
-  return path.replace(/(\\)/g, '/').replace(/\/$/g, '')
+  const normalized = path.replace(/(\\)/g, '/')
+  const trimmed = normalized.replace(/\/$/g, '')
+  // Keep a lone root as `/`: stripping its slash would make `joinPaths` treat
+  // the result as a relative path.
+  return trimmed === '' && normalized !== '' ? '/' : trimmed
 }
 
 const getUncRoot = (path: string): string | undefined => {
@@ -79,7 +83,8 @@ export const isDynamicRoute = (path: string): boolean => {
   return path.split('/').some((segment) => segment.startsWith(':') || segment.includes('*'))
 }
 
-const toSegments = (path: string): string[] => (path === '' ? [] : path.split('/'))
+const toSegments = (path: string): string[] =>
+  path === '' ? [] : path.split('/').filter((segment) => segment !== '')
 
 const getPathRoot = (path: string): string => {
   const normalizedPath = path.replace(/\\/g, '/')
